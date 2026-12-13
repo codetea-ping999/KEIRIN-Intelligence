@@ -18,7 +18,7 @@ def test_template_card_loads_with_formation():
 def test_broken_line_positions_rejected(tmp_path):
     shutil.copytree(TEMPLATES, tmp_path, dirs_exist_ok=True)
     entries = tmp_path / "entries.csv"
-    entries.write_text(entries.read_text(encoding="utf-8").replace(",1,3\n", ",1,4\n"),
+    entries.write_text(entries.read_text(encoding="utf-8").replace(",追,1,3,", ",追,1,4,"),
                        encoding="utf-8")
     with pytest.raises(ValueError, match="positions"):
         load_cards(tmp_path)

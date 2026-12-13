@@ -21,6 +21,7 @@ from keirin_intelligence.racecard import RaceCard, RaceResult, Velodrome
 FEATURES = (
     "score_z", "line_strength_z", "leader", "bante", "third", "solo", "nige",
     "bank_nige", "bank_chaser", "wind_nige", "wind_chaser", "wet_nige", "local", "nige_lowclass",
+    "form_z",
 )
 PARAMS = (*FEATURES, "follow")
 
@@ -41,6 +42,9 @@ PRIOR_WEIGHTS: dict[str, float] = {
     "wet_nige": 0.0,
     "local": 0.10,  # home-prefecture rider
     "nige_lowclass": 0.10,  # front-running survives more often in A-class
+    # Recent form (直近4か月 3連対率), z-scored within the race. Small: the race score
+    # already reflects recent results, so only the residual should count.
+    "form_z": 0.15,
     "follow": 0.7,
 }
 SCORE_ONLY_WEIGHTS: dict[str, float] = {name: 0.0 for name in PARAMS} | {"score_z": 0.6}
@@ -64,6 +68,7 @@ def race_features(
         line[0].line_group: fmean(e.score for e in line) for line in card.lines()
     }
     line_size = {line[0].line_group: len(line) for line in card.lines()}
+    form = _form_z(card)
     out = {}
     for e in card.entries:
         size = line_size[e.line_group]
@@ -82,8 +87,18 @@ def race_features(
             "wet_nige": wet * float(e.style == "逃"),
             "local": float(venue is not None and _bare(e.prefecture) == _bare(venue.prefecture)),
             "nige_lowclass": float(e.style == "逃" and e.rider_class.startswith("A")),
+            "form_z": form.get(e.car_number, 0.0),
         }
     return out
+
+
+def _form_z(card: RaceCard) -> dict[int, float]:
+    """3連対率 z-score among riders whose 4-month record was entered (others stay 0)."""
+    rates = {e.car_number: e.top3_rate_4m for e in card.entries if e.top3_rate_4m is not None}
+    if len(rates) < 2:
+        return {}
+    mean, sd = fmean(rates.values()), max(pstdev(rates.values()), 5.0)
+    return {car: (r - mean) / sd for car, r in rates.items()}
 
 
 def _follows(card: RaceCard) -> dict[int, int]:
