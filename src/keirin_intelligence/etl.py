@@ -23,7 +23,7 @@ from pathlib import Path
 from typing import Protocol
 
 from keirin_intelligence.domain import require_aware
-from keirin_intelligence.racecard import STYLES
+from keirin_intelligence.racecard import FORM_RATES, KIMARITE, STYLES
 from keirin_intelligence.rights import Provenance, Purpose, RightsGate
 
 SYNTHETIC_SOURCE = "SYNTHETIC"
@@ -126,6 +126,13 @@ def _entry(row: dict[str, str]) -> tuple[str, dict]:
     }
     if payload["status"] not in ("entered", "withdrawn"):
         raise ValueError(f"unknown status {payload['status']!r}")
+    # Optional 直近4か月 columns: stored only when filled, so older rows keep their hash.
+    for name in FORM_RATES:
+        if row.get(name):
+            payload[name] = float(row[name])
+    for name in KIMARITE:
+        if row.get(name):
+            payload[name] = int(row[name])
     return f"{payload['race_id']}#{car}", payload
 
 

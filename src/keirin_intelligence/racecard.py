@@ -14,6 +14,10 @@ from pathlib import Path
 from keirin_intelligence.domain import require_aware
 
 STYLES = {"逃", "両", "追"}
+# Optional "直近4か月" columns printed on the public race card. Rates are percentages
+# (0-100); kimarite_* are win-method counts. Blank = not entered.
+FORM_RATES = ("win_rate_4m", "top2_rate_4m", "top3_rate_4m")
+KIMARITE = ("kimarite_nige", "kimarite_makuri", "kimarite_sashi", "kimarite_mark")
 
 
 @dataclass(frozen=True)
@@ -26,6 +30,13 @@ class CardEntry:
     style: str
     line_group: int
     line_pos: int
+    win_rate_4m: float | None = None
+    top2_rate_4m: float | None = None
+    top3_rate_4m: float | None = None
+    kimarite_nige: int | None = None
+    kimarite_makuri: int | None = None
+    kimarite_sashi: int | None = None
+    kimarite_mark: int | None = None
 
     def __post_init__(self) -> None:
         if not 1 <= self.car_number <= 9:
@@ -36,6 +47,14 @@ class CardEntry:
             raise ValueError(f"score out of range for car {self.car_number}: {self.score}")
         if self.line_group < 1 or self.line_pos < 1:
             raise ValueError(f"line_group/line_pos must be positive for car {self.car_number}")
+        rates = [getattr(self, name) for name in FORM_RATES]
+        if any(r is not None and not 0 <= r <= 100 for r in rates):
+            raise ValueError(f"4-month rates must be 0-100 (%) for car {self.car_number}: {rates}")
+        present = [r for r in rates if r is not None]
+        if present != sorted(present):
+            raise ValueError(f"win <= top2 <= top3 rate expected for car {self.car_number}")
+        if any((getattr(self, k) or 0) < 0 for k in KIMARITE):
+            raise ValueError(f"kimarite counts must be >= 0 for car {self.car_number}")
 
 
 @dataclass(frozen=True)
@@ -101,6 +120,11 @@ def _read(path: Path) -> list[dict[str, str]]:
         return [{k.strip(): (v or "").strip() for k, v in row.items()} for row in csv.DictReader(f)]
 
 
+def _opt(row: dict[str, str], name: str, cast: type) -> float | int | None:
+    value = row.get(name, "")
+    return cast(value) if value else None
+
+
 def load_cards(data_dir: Path) -> dict[str, RaceCard]:
     entries_by_race: dict[str, list[CardEntry]] = defaultdict(list)
     for row in _read(data_dir / "entries.csv"):
@@ -114,6 +138,8 @@ def load_cards(data_dir: Path) -> dict[str, RaceCard]:
                 style=row["style"],
                 line_group=int(row["line_group"]),
                 line_pos=int(row["line_pos"]),
+                **{k: _opt(row, k, float) for k in FORM_RATES},
+                **{k: _opt(row, k, int) for k in KIMARITE},
             )
         )
     cards: dict[str, RaceCard] = {}
