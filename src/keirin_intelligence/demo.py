@@ -5,10 +5,11 @@ from datetime import UTC, datetime, timedelta
 from keirin_intelligence.baseline import ordered_pair_probability, rating_softmax
 from keirin_intelligence.domain import DataLicense, FeatureObservation, Race, RiderEntry
 from keirin_intelligence.governance import validate_prediction_inputs
-from keirin_intelligence.reporting import render_synthetic_draft
+from keirin_intelligence.reporting import ensure_utf8_stdout, render_synthetic_draft
 
 
 def main() -> None:
+    ensure_utf8_stdout()
     asof = datetime(2026, 10, 28, 10, 0, tzinfo=UTC)
     race = Race("SYNTHETIC-R001", "架空バンク 7R", asof + timedelta(minutes=50))
     dummy_license = DataLicense("SYNTHETIC_FIXTURES", permission_status="unverified")

@@ -1,8 +1,17 @@
 """Synthetic-only draft report. Public note submission is intentionally absent."""
 
+import sys
 from datetime import datetime
 
 from keirin_intelligence.domain import Race, RiderEntry
+
+
+def ensure_utf8_stdout() -> None:
+    """Drafts contain Japanese and symbols such as ⚠; a redirected stdout on Windows
+    defaults to the legacy code page (cp932) and raises UnicodeEncodeError."""
+    stream = sys.stdout
+    if hasattr(stream, "reconfigure") and (stream.encoding or "").lower() not in ("utf-8", "utf8"):
+        stream.reconfigure(encoding="utf-8")
 
 
 def render_synthetic_draft(
