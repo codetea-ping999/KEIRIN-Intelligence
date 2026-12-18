@@ -17,6 +17,7 @@ from keirin_intelligence.governance import GateRejected
 from keirin_intelligence.model import LineAwareModel
 from keirin_intelligence.note import render_note
 from keirin_intelligence.racecard import default_velodromes, load_cards, load_results
+from keirin_intelligence.reporting import ensure_utf8_stdout
 from keirin_intelligence.rights import AuditLog, Purpose, RightsGate, load_registry, reevaluate
 
 
@@ -28,6 +29,7 @@ def _model(data_dir: Path, weights_path: Path | None) -> LineAwareModel:
 
 
 def main(argv: list[str] | None = None) -> int:
+    ensure_utf8_stdout()
     parser = argparse.ArgumentParser(prog="keirin")
     parser.add_argument("--data", type=Path, default=Path("data/real"),
                         help="folder with races.csv / entries.csv / results.csv")
