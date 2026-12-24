@@ -20,6 +20,8 @@
 
 - `races.csv` — 1レース1行。`venue` は競輪場名（`data/reference/velodromes.csv` の表記、例: 立川）。`betting_cutoff_at` / `observed_at`（出走表を見た時刻）/ `entered_at`（入力した時刻）は `+09:00` 付きで記入。任意列: `back_wind_mps`（バック向かい風を＋、追い風を−で m/s）、`wet`（路面が濡れていれば1、乾いていれば0）。
 - `entries.csv` — 1選手1行。`style` は `逃` / `両` / `追`。`line_group` は同じラインに同じ番号、`line_pos` は先頭=1, 番手=2…。単騎は1人だけのグループ。
+  任意列（出走表の「直近4か月」欄。空欄でも動きます）: `win_rate_4m` / `top2_rate_4m` / `top3_rate_4m`（勝率・2連対率・3連対率を % で）、
+  `kimarite_nige` / `kimarite_makuri` / `kimarite_sashi` / `kimarite_mark`（決まり手の回数：逃げ・捲り・差し・マーク）。
 - `results.csv` — 結果。`finish` に着順、失格・落車などは空欄。
 - `ledger.jsonl` — 事前固定した予想の記録（自動生成。手で編集すると改ざん検知で止まります）。
 - `weights.json` — `keirin fit` で学習した重み（無ければ事前設定値を使用）。
@@ -58,7 +60,7 @@ keirin --data data/real fit --before 2026-12-01     # 指定日より前の結�
 ## 5. 次の改善候補
 
 - オッズ（締切前時点）の手入力欄と期待値計算
-- 近況（直近4か月の着順・決まり手）の特徴量追加
+- 決まり手の回数を使った特徴量（入力欄だけ先に用意済み。データが貯まってから効果を確認）
 
-バンク（みなし直線）・風・雨・地元・級の特徴量は追加済みです。根拠は [MUSE_KNOWLEDGE.md](MUSE_KNOWLEDGE.md) を参照。
+バンク（みなし直線）・風・雨・地元・級・近況（直近4か月の3連対率、`form_z`）の特徴量は追加済みです。根拠は [MUSE_KNOWLEDGE.md](MUSE_KNOWLEDGE.md) を参照。
 - 入力用スプレッドシートのテンプレート化

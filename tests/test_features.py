@@ -106,6 +106,9 @@ def test_reads_from_the_etl_store(tmp_path):
     asof = AsOfStore.from_etl(store)
     feats = asof.features("EXAMPLE-0001", observed + timedelta(hours=2))
     assert len(feats) == 7 and all("hist_starts" in f for f in feats.values())
+    card = asof.card_as_of("EXAMPLE-0001", observed + timedelta(hours=2))
+    one = next(e for e in card.entries if e.car_number == 1)
+    assert one.top3_rate_4m == 66.7 and one.kimarite_sashi == 3  # 直近4か月 survives ETL
     with pytest.raises(GateRejected):  # ingested an hour after this instant
         asof.card_as_of("EXAMPLE-0001", observed + timedelta(minutes=30))
 

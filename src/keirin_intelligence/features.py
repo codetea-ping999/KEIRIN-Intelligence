@@ -16,7 +16,7 @@ from keirin_intelligence.domain import require_aware
 from keirin_intelligence.etl import Store
 from keirin_intelligence.governance import GateRejected
 from keirin_intelligence.model import race_features
-from keirin_intelligence.racecard import CardEntry, RaceCard, Velodrome
+from keirin_intelligence.racecard import FORM_RATES, KIMARITE, CardEntry, RaceCard, Velodrome
 
 HISTORY_FEATURES = ("hist_starts", "hist_win_rate", "hist_top3_rate")
 
@@ -93,7 +93,8 @@ class AsOfStore:
             # A withdrawal leaves a gap in the line; the riders behind move up.
             for pos, p in enumerate(sorted(members, key=lambda p: p["line_pos"]), start=1):
                 entries.append(CardEntry(p["car"], p["name"], p["rider_class"], p["prefecture"],
-                                         p["score"], p["style"], group, pos))
+                                         p["score"], p["style"], group, pos,
+                                         **{k: p.get(k) for k in (*FORM_RATES, *KIMARITE)}))
         used = [race, *all_rows]  # withdrawals shape the card, so they count as inputs
         rp = race.payload
         return RaceCard(

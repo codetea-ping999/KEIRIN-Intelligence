@@ -1,4 +1,4 @@
-# データ取得の可否と許諾依頼（2026-11-06 時点）
+# データ取得の可否と許諾依頼（2026-11-06 作成、2026-12-13 更新）
 
 依頼者から提示された4サイトについて、自動取得（クローリング／スクレイピング）をしてよいかを確認した結果です。
 法的助言ではありません。最終判断は各サイト運営者への確認と専門家への相談で行ってください。
@@ -7,8 +7,8 @@
 |---|---|---|
 | KEIRIN.JP（検索・資料室） | blocked | robots.txt が自動アクセスを拒否 |
 | keirin.netkeiba.com | needs_permission | robots は全許可だが、利用規約 第14条（私的利用を超える複製・公開の禁止）、第15条（営利利用・その準備の禁止、別途承認がある場合を除く） |
-| www.oddspark.com | unreviewed | robots.txt・利用規約をクラウド環境から読めず未確認 |
-| gamboo.jp | unreviewed | 同上 |
+| www.oddspark.com | blocked | robots.txt が ClaudeBot・GPTBot などのAIボットをサイト全体で拒否（2026-12-13 確認）。[サイトポリシー](https://www.oddspark.com/service/sitepolicy.html)の「著作権について」で、目的を問わず無断の複製・引用・転送・頒布・改変を禁止し、使えるのは私的使用のための複製などに限る |
+| gamboo.jp | needs_permission | robots.txt は予想アナライザーとランキングのページを拒否、Crawl-delay 10秒（2026-12-13 確認）。[サイトポリシー](https://gamboo.jp/topics/?tid=sitepolicy)（日本トーター株式会社）の禁止事項に「コンテンツの無断利用」「営利を目的とする行為、またはその準備」がある |
 
 正本は `data/reference/source_terms.csv` です。`src/keirin_intelligence/sources.py` の
 `require_automation_allowed` は、状態が `permitted` で、かつ robots.txt が許可する場合のみ通します
